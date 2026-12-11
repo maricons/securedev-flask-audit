@@ -8,6 +8,3 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
-    labels:
-      - "dependencias"
-      - "seguridad"

@@ -255,8 +255,14 @@ Jenkins se ejecuta con la imagen Docker `jenkins/jenkins:lts` (no requiere insta
 
 ### 5.2 Dependabot
 
-Archivo `.github/dependabot.yml`: revisa semanalmente las dependencias de `pip` y **abre un pull request por cada actualización**, incluidas las de seguridad. Al publicar el repositorio en GitHub y activar Dependabot, este **detectó las dependencias vulnerables** (Flask, Werkzeug y Jinja2) y **abrió automáticamente los pull requests** de actualización.
-*Evidencia:* `capturas/12_dependabot_pull_requests.png`.
+Archivo `.github/dependabot.yml`: revisa semanalmente las dependencias de `pip` y **abre un pull request por cada actualización**, incluidas las de seguridad. Al publicar el repositorio en GitHub y activar Dependabot, este **detectó las dependencias vulnerables y abrió 3 pull requests** automáticamente:
+
+- *Bump flask from 2.0.1 to 3.1.3*
+- *Bump werkzeug from 2.0.1 to 3.1.9*
+- *Bump jinja2 from 3.0.1 to 3.1.6*
+
+Cada PR eleva la dependencia a una versión sin vulnerabilidades conocidas (compatibilidad reportada: 100 %).
+*Evidencia:* `capturas/12_dependabot_pull_requests.png` y `capturas/13_dependabot_pr_detalle.png`.
 
 ---
 
@@ -324,7 +330,7 @@ auditoria/
     ├── pipaudit_vulnerable.txt / pipaudit_corregido.txt
     ├── prometheus_alerta.txt / ataque_simulado.txt
     ├── zap/ zap_vulnerable.html / zap_corregido.html (+ consolas)
-    └── capturas/ 01..12 (.jpg/.png, incluye evidencia de Dependabot)
+    └── capturas/ 01..13 (.jpg/.png, incluye evidencia de Dependabot)
 ```
 
 Cronología de la auditoría: análisis → explotación (3 vulnerabilidades confirmadas) → corrección → re-escaneo (Bandit/pip-audit/ZAP antes y después) → automatización (Jenkins, Dependabot) → monitoreo (Prometheus, alerta firing) → informe.
