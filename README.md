@@ -14,7 +14,7 @@ configuración de Dependabot y el monitoreo con Prometheus.
 .
 ├── vulnerable_flask_app.py      # App auditada (vulnerable)
 ├── create_db.py                 # Crea la base con contraseñas SHA-256 (insegura)
-├── requirements.txt             # Dependencias vulnerables (baseline de la auditoría)
+├── requirements.txt             # Dependencias actualizadas por Dependabot (PR #1-#3)
 ├── corregida/
 │   ├── app_secure.py            # App corregida (controles de seguridad aplicados)
 │   ├── create_db_secure.py      # Base con hash salado (werkzeug)
@@ -61,5 +61,5 @@ SECRET_KEY=una-clave-larga python app_secure.py   # http://127.0.0.1:5000
 - **Bandit** (SAST): `bandit -r corregida`
 - **pip-audit** (dependencias): `pip-audit -r requirements.txt`
 - **OWASP ZAP** (DAST): escaneo baseline sobre la app en ejecución
-- **Dependabot**: PRs automáticos de actualización (ver pestaña *Pull requests*)
+- **Dependabot**: detectó Flask 2.0.1, Werkzeug 2.0.1 y Jinja2 3.0.1 y abrió los PR #1-#3, ya mergeados (ver *Pull requests → Closed*)
 - **Prometheus**: métricas en `/metrics` y alertas de seguridad

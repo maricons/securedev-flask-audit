@@ -264,6 +264,9 @@ Archivo `.github/dependabot.yml`: revisa semanalmente las dependencias de `pip` 
 Cada PR eleva la dependencia a una versión sin vulnerabilidades conocidas (compatibilidad reportada: 100 %).
 *Evidencia:* `capturas/12_dependabot_pull_requests.png` y `capturas/13_dependabot_pr_detalle.png`.
 
+**Remediación:** los 3 PR se revisaron y se **mergearon** en `main`. Como los tres modificaban las mismas líneas de `requirements.txt`, tras el primer merge los otros quedaron en conflicto; se resolvió pidiéndole a Dependabot que los rehiciera sobre la rama actualizada (`@dependabot rebase`), sin editar el archivo a mano. Resultado: `requirements.txt` quedó con Flask 3.1.3, Werkzeug 3.1.9 y Jinja2 3.1.6, las mismas versiones que pip-audit reporta sin vulnerabilidades conocidas. El historial de commits conserva la trazabilidad completa: línea base vulnerable → PR de Dependabot → merges (todos *Verified*).
+*Evidencia:* `capturas/14_dependabot_prs_mergeados.jpg` y `capturas/15_historial_commits.jpg`.
+
 ---
 
 ## 6. Monitoreo y respuesta a incidentes
@@ -330,10 +333,10 @@ auditoria/
     ├── pipaudit_vulnerable.txt / pipaudit_corregido.txt
     ├── prometheus_alerta.txt / ataque_simulado.txt
     ├── zap/ zap_vulnerable.html / zap_corregido.html (+ consolas)
-    └── capturas/ 01..13 (.jpg/.png, incluye evidencia de Dependabot)
+    └── capturas/ 01..15 (.jpg/.png, incluye Dependabot y el historial de commits)
 ```
 
-Cronología de la auditoría: análisis → explotación (3 vulnerabilidades confirmadas) → corrección → re-escaneo (Bandit/pip-audit/ZAP antes y después) → automatización (Jenkins, Dependabot) → monitoreo (Prometheus, alerta firing) → informe.
+Cronología de la auditoría: análisis → explotación (3 vulnerabilidades confirmadas) → corrección → re-escaneo (Bandit/pip-audit/ZAP antes y después) → automatización (Jenkins, Dependabot: PR abiertos y mergeados) → monitoreo (Prometheus, alerta firing) → informe.
 
 ---
 
@@ -345,7 +348,7 @@ Se auditó la aplicación de SecureDev y se identificaron **6 vulnerabilidades**
 - Bandit pasó de 2 hallazgos (uno de severidad alta) a **0**.
 - pip-audit pasó de **34 CVE** conocidos a **0** tras actualizar dependencias.
 - OWASP ZAP cerró **todas** las alertas de riesgo (CSP, anti-CSRF, clickjacking, fuga de versión, COEP, SRI, etc.): pasó de 10 a **3 WARN, y las 3 restantes son puramente informativas** (identificación del login y de la cookie). 0 FAIL en ambas versiones.
-- El pipeline en Jenkins automatiza SAST, SCA y DAST; Dependabot mantiene las dependencias al día.
+- El pipeline en Jenkins automatiza SAST, SCA y DAST; Dependabot detectó las 3 dependencias vulnerables, abrió sus PR y estos se mergearon, dejando el repositorio sin CVE conocido.
 - El monitoreo con Prometheus **detectó un ataque de prueba** (alerta en estado *firing*).
 
 **Limitaciones:** el escaneo ZAP fue *baseline* (pasivo + spider), sin escaneo activo ni autenticado; la demostración se hizo en entorno local con SQLite. **Recomendaciones futuras:** realizar un escaneo ZAP activo y autenticado, migrar a un servidor WSGI de producción (gunicorn) tras un proxy con HTTPS (activando `SESSION_COOKIE_SECURE` y HSTS), e integrar Alertmanager para el envío de notificaciones de las alertas de Prometheus.
