@@ -1,0 +1,7 @@
+# Dependencias de la aplicacion AUDITADA (version vulnerable - baseline).
+# Estan deliberadamente desactualizadas: es la linea base de la auditoria y
+# lo que Dependabot y pip-audit deben detectar. Las versiones corregidas
+# estan en corregida/requirements.txt.
+Flask==2.0.1
+Werkzeug==2.0.1
+Jinja2==3.0.1

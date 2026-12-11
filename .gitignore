@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Base de datos local (se genera con create_db*.py)
+*.db
+
+# Logs y temporales
+*.log
+informe.html
+reportes/
+
+# Secretos / entorno (nunca subir)
+.env
+*.key

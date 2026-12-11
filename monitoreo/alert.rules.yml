@@ -1,0 +1,35 @@
+# Reglas de alerta: detectan actividad sospechosa a partir de las metricas
+# que expone la aplicacion (prometheus-flask-exporter).
+groups:
+  - name: seguridad-securedev
+    rules:
+      # Muchas respuestas 400/401/429 en poco tiempo = posible fuerza bruta,
+      # inyeccion SQL o abuso del login (el 429 lo genera el limite de intentos).
+      - alert: PosibleAtaqueLogin
+        expr: sum(rate(flask_http_request_total{status=~"400|401|429"}[1m])) > 0.2
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Posible ataque: muchas respuestas 400/401"
+          description: "Tasa alta de respuestas 400/401 en el ultimo minuto; revisar el login."
+
+      # Errores del servidor (5xx): posible explotacion o fallo en produccion.
+      - alert: ErroresServidor5xx
+        expr: sum(rate(flask_http_request_total{status=~"5.."}[1m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Errores 5xx en la aplicacion"
+          description: "La aplicacion esta devolviendo errores 5xx."
+
+      # La aplicacion dejo de responder al scrape.
+      - alert: AppCaida
+        expr: up{job="securedev-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "La aplicacion no responde"
+          description: "Prometheus no puede raspar /metrics de la app."

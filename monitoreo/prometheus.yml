@@ -1,0 +1,16 @@
+# Configuracion de Prometheus para monitorear la app SecureDev.
+# Prometheus corre en Docker y raspa el endpoint /metrics que expone
+# prometheus-flask-exporter en la aplicacion.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - "alert.rules.yml"
+
+scrape_configs:
+  - job_name: "securedev-app"
+    metrics_path: /metrics
+    static_configs:
+      # host.docker.internal = la app corriendo en el equipo host.
+      - targets: ["host.docker.internal:5000"]

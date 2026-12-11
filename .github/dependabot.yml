@@ -1,0 +1,19 @@
+# Dependabot: revisa semanalmente las dependencias de Python y de los
+# workflows de GitHub Actions, y abre un pull request por cada actualizacion
+# (incluidas las de seguridad). Requiere subir el repo a GitHub con este
+# archivo en .github/dependabot.yml.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencias"
+      - "seguridad"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
