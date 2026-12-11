@@ -36,12 +36,12 @@ pipeline {
 
         stage('Dependencias - pip-audit') {
             steps {
-                // Evidencia: audita el baseline vulnerable (informativo, no corta el build).
+                // Gate: ni las dependencias de la raiz (ya actualizadas por Dependabot)
+                // ni las de la app corregida pueden tener CVE conocido.
                 sh '''. .venv/bin/activate
-                      pip-audit -r requirements.txt -f json -o ${REPORTS}/pip-audit-baseline.json || true
-                      pip-audit -r requirements.txt || true'''
-                // Gate: la app corregida NO debe tener CVE conocido.
-                sh '. .venv/bin/activate && pip-audit -r ${APP_DIR}/requirements.txt'
+                      pip-audit -r requirements.txt -f json -o ${REPORTS}/pip-audit.json
+                      pip-audit -r requirements.txt
+                      pip-audit -r ${APP_DIR}/requirements.txt'''
             }
         }
 

@@ -180,9 +180,13 @@ La versión corregida se levantó y se verificó con un script automatizado (`ev
 | POST sin token CSRF | **Rechazado** (HTTP 400) |
 | XSS almacenado `<script>...` | **Neutralizado** (se muestra como texto) — `10_CORREGIDA_xss_neutralizado.jpg` |
 | Cabeceras CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy | **Presentes** |
+| Cabeceras COEP, COOP y CORP | **Presentes** |
+| SRI en la hoja de estilos de Bootstrap (CDN) | **Presente** (`integrity="sha384-…"`) |
 | Cookie de sesión | **HttpOnly + SameSite** activos |
-| Header `Server` | Sin versión |
+| Header `Server` | Sin versión (`WebServer`) |
 | Endpoint `/metrics` (Prometheus) | Expuesto (HTTP 200) |
+
+*Evidencia:* `evidencias/v_verify_secure.txt`.
 
 ### 4.1 Bandit (SAST) — antes vs después
 
@@ -197,8 +201,9 @@ La versión corregida se levantó y se verificó con un script automatizado (`ev
 
 | | Resultado |
 |---|---|
-| **Dependencias antiguas** (Flask 2.0.1, Werkzeug 2.0.1, Jinja2 3.0.1) | **34 vulnerabilidades conocidas** |
-| **Dependencias actualizadas** (Flask 3.1.3, Werkzeug 3.1.9, Jinja2 3.1.6) | **No known vulnerabilities found** |
+| **Dependencias antiguas** (`requirements-vulnerable.txt`: Flask 2.0.1, Werkzeug 2.0.1, Jinja2 3.0.1) | **34 vulnerabilidades conocidas** |
+| **App corregida** (`corregida/requirements.txt`: Flask 3.1.3, Werkzeug 3.1.9, Jinja2 3.1.6 + librerías de seguridad) | **No known vulnerabilities found** |
+| **Raíz tras los merges de Dependabot** (`requirements.txt`) | **No known vulnerabilities found** |
 
 *Evidencia:* `evidencias/pipaudit_vulnerable.txt`, `evidencias/pipaudit_corregido.txt`.
 
@@ -246,7 +251,7 @@ Se definió un `Jenkinsfile` que ejecuta, en orden, las pruebas de seguridad y f
 
 1. **Preparación** — entorno virtual e instalación de dependencias.
 2. **SAST — Bandit** — análisis estático; genera `bandit.html`.
-3. **Dependencias — pip-audit** — falla si hay CVE conocido; genera `pip-audit.json`.
+3. **Dependencias — pip-audit** — audita `requirements.txt` y `corregida/requirements.txt`; falla si hay CVE conocido; genera `pip-audit.json`.
 4. **Levantar app** — arranca la app corregida para el escaneo dinámico.
 5. **DAST — OWASP ZAP** — escaneo baseline; genera `zap.html`.
 6. **Post** — archiva todos los reportes y detiene la app.
@@ -318,8 +323,10 @@ auditoria/
 ├── vulnerable_flask_app.py, create_db.py      # app original (vulnerable)
 ├── corregida/
 │   ├── app_secure.py                          # app corregida (controles aplicados)
-│   └── create_db_secure.py                    # base con hash salado
-├── requirements.txt / requirements-vulnerable.txt
+│   ├── create_db_secure.py                    # base con hash salado
+│   └── requirements.txt                       # dependencias de la app corregida
+├── requirements-vulnerable.txt                # dependencias originales (línea base, 34 CVE)
+├── requirements.txt                           # dependencias tras los PR de Dependabot
 ├── Jenkinsfile                                # pipeline CI de seguridad
 ├── .github/dependabot.yml                     # actualización de dependencias
 ├── monitoreo/
